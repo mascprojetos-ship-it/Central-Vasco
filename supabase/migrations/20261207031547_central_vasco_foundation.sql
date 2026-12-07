@@ -1,25 +1,25 @@
--- A preexisting public.profiles is an intentional installation conflict.
+-- Central Vasco profiles are isolated from the legacy public.profiles table.
 create schema central_vasco_private;
 revoke all on schema central_vasco_private from public;
 grant usage on schema central_vasco_private to authenticated;
 
-create table public.profiles (
+create table public.central_vasco_profiles (
   id uuid primary key references auth.users on delete cascade,
   display_name text,
   avatar_url text,
   role text not null default 'user' check (role in ('user', 'admin')),
   prediction_points integer not null default 0 check (prediction_points >= 0)
 );
-alter table public.profiles enable row level security;
-revoke all on public.profiles from public, anon, authenticated;
-grant select on public.profiles to authenticated;
-grant update (display_name, avatar_url) on public.profiles to authenticated;
+alter table public.central_vasco_profiles enable row level security;
+revoke all on public.central_vasco_profiles from public, anon, authenticated;
+grant select on public.central_vasco_profiles to authenticated;
+grant update (display_name, avatar_url) on public.central_vasco_profiles to authenticated;
 
 create function central_vasco_private.is_admin() returns boolean
 language sql stable security definer set search_path = ''
 as $$
   select exists (
-    select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'
+    select 1 from public.central_vasco_profiles where id = (select auth.uid()) and role = 'admin'
   );
 $$;
 revoke all on function central_vasco_private.is_admin() from public;
@@ -29,7 +29,7 @@ create function central_vasco_private.create_profile() returns trigger
 language plpgsql security definer set search_path = ''
 as $$
 begin
-  insert into public.profiles (id) values (new.id);
+  insert into public.central_vasco_profiles (id) values (new.id);
   return new;
 end;
 $$;
@@ -38,9 +38,9 @@ revoke all on function central_vasco_private.create_profile() from public;
 create trigger central_vasco_create_profile
 after insert on auth.users for each row execute function central_vasco_private.create_profile();
 
-create policy profile_owner_read on public.profiles for select to authenticated
+create policy profile_owner_read on public.central_vasco_profiles for select to authenticated
 using (id = (select auth.uid()) or (select central_vasco_private.is_admin()));
-create policy profile_owner_update on public.profiles for update to authenticated
+create policy profile_owner_update on public.central_vasco_profiles for update to authenticated
 using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 create table public.sports (
@@ -151,7 +151,7 @@ create policy public_read on public.matches for select to anon, authenticated us
 
 create table public.lineups (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles on delete cascade,
+  user_id uuid not null references public.central_vasco_profiles on delete cascade,
   sport_id text not null references public.sports,
   formation text not null check (formation in ('4-3-3','4-2-3-1','4-4-2','3-5-2','3-4-3')),
   slots jsonb not null default '{}',
@@ -168,7 +168,7 @@ create policy owner_manage on public.lineups for all to authenticated
 using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 create table public.market_votes (
-  user_id uuid references public.profiles on delete cascade,
+  user_id uuid references public.central_vasco_profiles on delete cascade,
   player_id uuid references public.players on delete cascade,
   approve boolean not null,
   primary key (user_id, player_id)
@@ -182,7 +182,7 @@ create policy owner_manage on public.market_votes for all to authenticated
 using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 create table public.predictions (
-  user_id uuid references public.profiles on delete cascade,
+  user_id uuid references public.central_vasco_profiles on delete cascade,
   match_id uuid references public.matches on delete cascade,
   vasco_score integer not null check (vasco_score >= 0),
   opponent_score integer not null check (opponent_score >= 0),
@@ -196,7 +196,7 @@ using ((select central_vasco_private.is_admin())) with check ((select central_va
 
 create table public.forum_posts (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid references public.profiles on delete set null,
+  user_id uuid references public.central_vasco_profiles on delete set null,
   category text not null,
   title text not null,
   body text not null,
@@ -214,7 +214,7 @@ create policy public_read on public.forum_posts for select to anon, authenticate
 create table public.forum_comments (
   id uuid primary key default gen_random_uuid(),
   post_id uuid not null references public.forum_posts on delete cascade,
-  user_id uuid references public.profiles on delete set null,
+  user_id uuid references public.central_vasco_profiles on delete set null,
   body text not null,
   created_at timestamptz not null default now(),
   published boolean not null default false
@@ -228,7 +228,7 @@ grant select on public.forum_comments to anon;
 create policy public_read on public.forum_comments for select to anon, authenticated using (published and exists (select 1 from public.forum_posts where id = post_id and published));
 
 create table public.forum_votes (
-  user_id uuid references public.profiles on delete cascade,
+  user_id uuid references public.central_vasco_profiles on delete cascade,
   post_id uuid references public.forum_posts on delete cascade,
   vote smallint not null check (vote in (-1,1)),
   primary key (user_id, post_id)
@@ -291,7 +291,7 @@ with check (user_id = (select auth.uid()) and exists (
 revoke update on public.predictions from authenticated;
 grant update (vasco_score, opponent_score) on public.predictions to authenticated;
 
-grant select, insert, update, delete on public.profiles,
+grant select, insert, update, delete on public.central_vasco_profiles,
   public.sports,
   public.news,
   public.players,

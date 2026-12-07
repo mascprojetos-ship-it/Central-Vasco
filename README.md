@@ -9,10 +9,10 @@ npm test
 npm run build
 ```
 
-A URL com `?live=1` abre o Modo Live, inclusive numa fonte de navegador do OBS. A página consulta as tabelas de modalidades, notícias e partidas ao configurar as duas variáveis públicas de `.env.example` em `.env.local`. No Netlify, configure essas variáveis antes do build, que publica `dist/`.
+A URL com `?live=1` abre o Modo Live, inclusive numa fonte de navegador do OBS. O botão **Copiar link para OBS** inclui a modalidade selecionada. A página consulta as tabelas de modalidades, notícias e partidas ao configurar as duas variáveis públicas de `.env.example` em `.env.local`. No Netlify, configure essas variáveis antes do build, que publica `dist/`.
 
 ## Banco
 
-A migration em `supabase/migrations/` é a instalação inicial em um banco compatível com Supabase. Ela ativa RLS, provisiona perfis em novos cadastros, registra a publicação Realtime e cria o bucket de mídia. Conceda o primeiro papel `admin` via sessão administrativa do banco após confirmar o UUID do usuário.
+A migration em `supabase/migrations/` é a instalação inicial em um banco compatível com Supabase. Ela ativa RLS, provisiona perfis em novos cadastros na tabela `public.central_vasco_profiles`, registra a publicação Realtime e cria o bucket de mídia. Conceda o primeiro papel `admin` via sessão administrativa do banco após confirmar o UUID do usuário.
 
-Valide o catálogo e as dependências antes de aplicar a migration à instância legada. A migration exige que o nome `public.profiles` esteja livre. O ensaio automatizado usa PGlite com contratos mínimos de Auth e Storage. A aplicação hospedada ainda requer validação de Auth, Data API, Storage e Realtime no projeto de destino.
+A migration já está registrada no projeto Supabase `neotdgoftxkfaljpmddk`. O portal jurídico mantém seus perfis em `public.profiles`. O ensaio automatizado usa PGlite com contratos mínimos de Auth e Storage. O painel inicia com uma importação do RSS do ge e exibe alterações de notícias e partidas feitas no banco via Realtime, com atualização periódica de reserva. A sincronização automática com fontes externas é uma etapa posterior.

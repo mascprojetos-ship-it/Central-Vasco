@@ -1,0 +1,29 @@
+{
+  "name": "central-vasco",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/inter": "5.3.1",
+    "@supabase/supabase-js": "2.119.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@playwright/test": "1.65.2",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "supabase": "3.5.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  },
+  "private": true
+}

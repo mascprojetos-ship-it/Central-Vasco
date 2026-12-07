@@ -1,1 +1,18 @@
-IyBDZW50cmFsIFZhc2NvCgpCYXNlIGRvIHBvcnRhbCBlIHBhaW5lbCBwYXJhIHRyYW5zbWlzc8O1ZXMgZW0gUmVhY3QsIFR5cGVTY3JpcHQgZSBWaXRlLgoKYGBgc2gKbnBtIGNpCm5wbSBydW4gZGV2Cm5wbSB0ZXN0Cm5wbSBydW4gYnVpbGQKYGBgCgpBIFVSTCBjb20gYD9saXZlPTFgIGFicmUgbyBNb2RvIExpdmUsIGluY2x1c2l2ZSBudW1hIGZvbnRlIGRlIG5hdmVnYWRvciBkbyBPQlMuIEEgcMOhZ2luYSBjb25zdWx0YSBhcyB0YWJlbGFzIGRlIG1vZGFsaWRhZGVzLCBub3TDrWNpYXMgZSBwYXJ0aWRhcyBhbyBjb25maWd1cmFyIGFzIGR1YXMgdmFyacOhdmVpcyBww7pibGljYXMgZGUgYC5lbnYuZXhhbXBsZWAgZW0gYC5lbnYubG9jYWxgLiBObyBOZXRsaWZ5LCBjb25maWd1cmUgZXNzYXMgdmFyacOhdmVpcyBhbnRlcyBkbyBidWlsZCwgcXVlIHB1YmxpY2EgYGRpc3QvYC4KCiMjIEJhbmNvCgpBIG1pZ3JhdGlvbiBlbSBgc3VwYWJhc2UvbWlncmF0aW9ucy9gIMOpIGEgaW5zdGFsYcOnw6NvIGluaWNpYWwgZW0gdW0gYmFuY28gY29tcGF0w612ZWwgY29tIFN1cGFiYXNlLiBFbGEgYXRpdmEgUkxTLCBwcm92aXNpb25hIHBlcmZpcyBlbSBub3ZvcyBjYWRhc3Ryb3MsIHJlZ2lzdHJhIGEgcHVibGljYcOnw6NvIFJlYWx0aW1lIGUgY3JpYSBvIGJ1Y2tldCBkZSBtw61kaWEuIENvbmNlZGEgbyBwcmltZWlybyBwYXBlbCBgYWRtaW5gIHZpYSBzZXNzw6NvIGFkbWluaXN0cmF0aXZhIGRvIGJhbmNvIGFww7NzIGNvbmZpcm1hciBvIFVVSUQgZG8gdXN1w6FyaW8uCgpWYWxpZGUgbyBjYXTDoWxvZ28gZSBhcyBkZXBlbmTDqm5jaWFzIGFudGVzIGRlIGFwbGljYXIgYSBtaWdyYXRpb24gw6AgaW5zdMOibmNpYSBsZWdhZGEuIEEgbWlncmF0aW9uIGV4aWdlIHF1ZSBvIG5vbWUgYHB1YmxpYy5wcm9maWxlc2AgZXN0ZWphIGxpdnJlLiBPIGVuc2FpbyBhdXRvbWF0aXphZG8gdXNhIFBHbGl0ZSBjb20gY29udHJhdG9zIG3DrW5pbW9zIGRlIEF1dGggZSBTdG9yYWdlLiBBIGFwbGljYcOnw6NvIGhvc3BlZGFkYSBhaW5kYSByZXF1ZXIgdmFsaWRhw6fDo28gZGUgQXV0aCwgRGF0YSBBUEksIFN0b3JhZ2UgZSBSZWFsdGltZSBubyBwcm9qZXRvIGRlIGRlc3Rpbm8uCg==
+# Central Vasco
+
+Base do portal e painel para transmissões em React, TypeScript e Vite.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+A URL com `?live=1` abre o Modo Live, inclusive numa fonte de navegador do OBS. A página consulta as tabelas de modalidades, notícias e partidas ao configurar as duas variáveis públicas de `.env.example` em `.env.local`. No Netlify, configure essas variáveis antes do build, que publica `dist/`.
+
+## Banco
+
+A migration em `supabase/migrations/` é a instalação inicial em um banco compatível com Supabase. Ela ativa RLS, provisiona perfis em novos cadastros, registra a publicação Realtime e cria o bucket de mídia. Conceda o primeiro papel `admin` via sessão administrativa do banco após confirmar o UUID do usuário.
+
+Valide o catálogo e as dependências antes de aplicar a migration à instância legada. A migration exige que o nome `public.profiles` esteja livre. O ensaio automatizado usa PGlite com contratos mínimos de Auth e Storage. A aplicação hospedada ainda requer validação de Auth, Data API, Storage e Realtime no projeto de destino.

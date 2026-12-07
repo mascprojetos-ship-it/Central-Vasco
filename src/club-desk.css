@@ -48,6 +48,23 @@
 .plan-col h3 span, .plan-col > p { color: var(--muted); font-size: .78rem; }
 .plan-card { margin-top: 8px; justify-content: space-between; }
 .plan-card button { min-height: 36px; padding: 0 7px; flex-shrink: 0; }
+
+.reinforcement-heading { display: flex; align-items: center; gap: 7px; color: var(--text); font-size: .88rem; }
+.reinforcement-heading svg, .selected-candidate svg { color: var(--gold); }
+.reinforcement-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.suggestions p, .selected-candidate { margin: 0; color: var(--muted); font-size: .76rem; }
+.suggestions ul { display: grid; gap: 4px; padding: 0; margin: 6px 0 0; list-style: none; max-height: 278px; overflow-y: auto; }
+.suggestions li { display: flex; align-items: stretch; gap: 2px; min-width: 0; border: 1px solid var(--border); border-radius: 7px; }
+.suggestions li button { flex: 1; min-width: 0; padding: 6px 8px; text-align: left; background: none; color: inherit; border: 0; overflow-wrap: anywhere; }
+.suggestions li button:hover, .suggestions li a:hover { background: #29242d; }
+.suggestions li strong, .suggestions li small { display: block; }
+.suggestions li strong { font-size: .83rem; }
+.suggestions li small { font-size: .73rem; color: var(--muted); }
+.suggestions li a { display: grid; min-width: 38px; place-items: center; color: var(--gold); }
+.selected-candidate { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 550px) {
+  .plan-forms { grid-template-columns: 1fr; }
+}
 .broadcast:has(.desk:is([data-view="prancheta"],[data-view="temporada"])) main > :is(.hero,.toolbar,.board) { display: none; }
 .broadcast .desk { margin-top: 0; }
 .broadcast .pitch { min-height: clamp(460px, 53vh, 760px); }

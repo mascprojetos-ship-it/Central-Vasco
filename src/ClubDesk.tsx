@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ClipboardList, Copy, Plus, Search, Shirt, Users, X } from 'lucide-react';
 import { supabase } from './supabase';
+import { ReinforcementForm } from './ReinforcementForm';
 import './club-desk.css';
 
 const teams = [
@@ -242,24 +243,14 @@ export function ClubDesk({ live }: { live: boolean }) {
           <label>Destino<select name="decision">{decisions.map(([id,label]) => <option key={id} value={id}>{label}</option>)}</select></label>
           <button type="submit" className="utility-button"><Plus size={16} /> Aplicar decisão</button>
         </form>
-        <form onSubmit={e => {
-          e.preventDefault();
-          const form = e.currentTarget;
-          const data = new FormData(form);
-          const name = safeText(data.get('name'), 60);
-          if (!name) return;
-          if (scenario.targets.length >= 25) { setNotice('Limite de 25 reforços neste cenário.'); return; }
-          if (scenario.targets.some(target => normalized(target.name) === normalized(name))) { setNotice('Este reforço já está no cenário.'); return; }
-          const target = { id: `target-${crypto.randomUUID()}`, name, position: safeText(data.get('position'), 35), club: safeText(data.get('club'), 60) };
+        <ReinforcementForm key={team + season} category={team} onAdd={({ name, position, club }) => {
+          if (scenario.targets.length >= 25) { setNotice('Limite de 25 reforços neste cenário.'); return false; }
+          if (scenario.targets.some(target => normalized(target.name) === normalized(name))) { setNotice('Este reforço já está no cenário.'); return false; }
+          const target = { id: `target-${crypto.randomUUID()}`, name, position, club };
           save({ ...scenario, targets: [...scenario.targets, target] });
           setNotice('');
-          form.reset();
-        }}>
-          <label>Nome do reforço<input name="name" required maxLength={60} placeholder="Nome do atleta" /></label>
-          <label>Posição<input name="position" maxLength={35} placeholder="Ex.: Zagueiro" /></label>
-          <label>Clube atual<input name="club" maxLength={60} placeholder="Opcional" /></label>
-          <button type="submit" className="utility-button"><Plus size={16} /> Adicionar alvo</button>
-        </form>
+          return true;
+        }} />
       </div>}
       <div className="plan-board">{decisions.map(([id, label]) => {
         const included = players.filter(player => scenario.moves[player.id] === id);

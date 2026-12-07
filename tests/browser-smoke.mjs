@@ -40,6 +40,18 @@ try {
     await page.getByLabel('Atleta do elenco').selectOption({ label: 'Léo Jardim' });
     await page.getByRole('button', { name: 'Aplicar decisão' }).click();
     await page.getByRole('region', { name: 'Fica' }).getByText('Léo Jardim').waitFor();
+    const reinforcement = page.locator('.reinforcement');
+    await reinforcement.getByLabel('Posição', { exact: true }).fill('zagueiro');
+    await reinforcement.getByLabel('Clube de referência').fill('Flamengo');
+    const suggestions = page.getByRole('list', { name: 'Sugestões de reforços' });
+    await suggestions.waitFor();
+    assert((await suggestions.getByRole('button').count()) <= 8);
+    await page.getByLabel('Nome do reforço').fill('Léo Ortiz');
+    await suggestions.getByRole('button', { name: /Leonardo Rech Ortiz/ }).click();
+    assert.equal(await reinforcement.getByLabel('Posição', { exact: true }).inputValue(), 'Zagueiro');
+    assert.equal(await reinforcement.getByLabel('Clube de referência').inputValue(), 'Flamengo');
+    await page.getByRole('button', { name: 'Adicionar alvo' }).click();
+    await page.getByRole('region', { name: 'Alvos de contratação' }).getByText('Leonardo Rech Ortiz').waitFor();
     await page.getByLabel('Nome do reforço').fill('Alvo para teste');
     await page.getByRole('button', { name: 'Adicionar alvo' }).click();
     await page.getByRole('region', { name: 'Alvos de contratação' }).getByText('Alvo para teste').waitFor();

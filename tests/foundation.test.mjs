@@ -66,6 +66,19 @@ test('foundation migration protects data and separates public, member and admin 
     const groups = await db.query('select sport_id, count(*)::integer as athletes from public.players group by sport_id order by sport_id');
     assert.equal(groups.rows.length, 7);
     assert.equal(groups.rows.reduce((total, row) => total + row.athletes, 0), 274);
+    await db.exec('reset role');
+    const searchMigration = new URL('../supabase/migrations/20261207034736_busca_reforcos.sql', import.meta.url);
+    await db.exec(await readFile(searchMigration, 'utf8'));
+    await db.exec(`insert into public.scout_targets (sport_id, name, position, current_club)
+      values ('masculino', 'Atleta Secreto', 'Defensor', 'Flamengo')`);
+    await db.exec('set role anon');
+    const leo = await db.query("select name from public.search_transfer_candidates('masculino','Léo Ortiz','zagueiro','Flamengo')");
+    assert.deepEqual(leo.rows, [{ name: 'Leonardo Rech Ortiz' }]);
+    const defenders = await db.query("select position from public.search_transfer_candidates('masculino','','zagueiro','Flamengo')");
+    assert(defenders.rows.length >= 1 && defenders.rows.length <= 8);
+    assert(defenders.rows.every(row => row.position === 'Defensor'));
+    assert.equal((await db.query("select name from public.search_transfer_candidates('feminino','Léo Ortiz','','')")).rows.length, 0);
+    assert.equal((await db.query("select name from public.search_transfer_candidates('masculino','secreto','','')")).rows.length, 0);
   } finally {
     await db.close();
   }

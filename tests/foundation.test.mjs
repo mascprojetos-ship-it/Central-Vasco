@@ -58,6 +58,14 @@ test('foundation migration protects data and separates public, member and admin 
     await db.exec('reset role');
     const publication = await db.query("select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by tablename");
     assert.deepEqual(publication.rows.map(row => row.tablename), ['forum_posts', 'matches', 'news']);
+    const rosterMigration = new URL('../supabase/migrations/20261207032618_elencos_2026.sql', import.meta.url);
+    const seed = await readFile(rosterMigration, 'utf8');
+    await db.exec(seed);
+    await db.exec(seed);
+    await db.exec('set role anon');
+    const groups = await db.query('select sport_id, count(*)::integer as athletes from public.players group by sport_id order by sport_id');
+    assert.equal(groups.rows.length, 7);
+    assert.equal(groups.rows.reduce((total, row) => total + row.athletes, 0), 274);
   } finally {
     await db.close();
   }

@@ -5,6 +5,7 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import { supabase } from './supabase';
+import { ClubDesk } from './ClubDesk';
 import './style.css';
 
 type Sport = { id: string; name: string; parent_id: string | null };
@@ -73,12 +74,12 @@ function App() {
     if (live) url.searchParams.delete('live');
     else {
       url.searchParams.set('live', '1');
-      url.hash = '';
+      if (!['#elencos', '#prancheta', '#temporada'].includes(url.hash.split('?')[0])) url.hash = '';
     }
     history.replaceState(null, '', url);
     setLive(!live);
     setClipboard('idle');
-    if (!live) window.scrollTo(0, 0);
+    if (!live && !url.hash) window.scrollTo(0, 0);
   }
 
   async function copyLive() {
@@ -116,7 +117,7 @@ function App() {
       <header className="top">
         <div className="top-inner">
           <a className="wordmark" href="#inicio"><span className="badge" aria-hidden="true">✠</span> CENTRAL<span className="mark-accent">VASCO</span></a>
-          {!live && <nav aria-label="Seções"><a href="#noticias"><Newspaper size={16} /> Notícias</a><a href="#agenda"><CalendarDays size={16} /> Agenda</a></nav>}
+          {!live && <nav aria-label="Seções"><a href="#noticias"><Newspaper size={16} /> Notícias</a><a href="#agenda"><CalendarDays size={16} /> Agenda</a><a href="#elencos">Elencos</a><a href="#prancheta">Escale seu time</a><a href="#temporada">Planejamento</a></nav>}
           <button type="button" className="live-toggle" aria-pressed={live} aria-label="Modo Live" onClick={toggleLive}>
             {live ? <Radio size={18} /> : <Monitor size={18} />}
             <span>{live ? 'Sair do Modo Live' : 'Modo Live'}</span>
@@ -181,6 +182,7 @@ function App() {
             </article>) : <p className="empty">{status === 'loading' ? 'Carregando agenda…' : status === 'error' ? 'Agenda indisponível no momento.' : 'Nenhum próximo jogo cadastrado nesta seleção.'}</p>}
           </section>
         </div>
+        <ClubDesk live={live} />
       </main>
     </div>
   );
